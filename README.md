@@ -10,6 +10,8 @@ On Windows 11 x64 build 26300, A25 matched **eight live fiber addresses, three c
 
 All eight positive rows remained **partial**. FiberScan skipped content checks for recognized image mappings. The [recorded replay](evidence/A25.json) covers one benign workload. See [validation and limitations](docs/VALIDATION.md#a25-paired-replay) before interpreting the results.
 
+[View the FiberScan and FlsScan screenshot and interpretation](evidence/README.md)
+
 ## Try it without a memory image
 
 Use Python 3.12 or 3.13 from the repository root. These commands use a new virtual environment and leave the system Python installation alone.
