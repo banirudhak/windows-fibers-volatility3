@@ -1,0 +1,53 @@
+{
+  "provenance": {
+    "source": "Transcription of the operator's A25 paired retry summary",
+    "date_reported": "2026-12-21",
+    "plugin_commit": "099619eeb90e112d83c4138bbb6197265b3f005f",
+    "plugin_zip_sha256": "e0e5d17a1b6c5d68fa4a947c461c406f39ee8c29fd621a68f0eb679eeef2a77d",
+    "retry_zip_sha256": "a0c60d8c5deef00d07a73fae67afd416416557ce32703f7adb2d5dc9200292ca",
+    "inputs": "Previously acquired A24 control and fiber workload on Windows 11 x64 build 26300",
+    "earlier_discrepancy_replayed": false
+  },
+  "revision": "A25",
+  "status": "requested_checks_passed",
+  "stage": "complete",
+  "prior_control_hints": ["layer_requirement", "symbol_requirement", "symbol_retrieval"],
+  "local_kernel_symbol_files": 1,
+  "software_tests": 456,
+  "sample_archive_checked": true,
+  "pair_identity_verified": true,
+  "control": {
+    "status": "comparison_passed",
+    "stage": "complete",
+    "verified_after_scan": true,
+    "exits": {"info": 0, "FiberScan": 0, "FlsScan": 0, "comparison": 0},
+    "info_hints": null,
+    "partial_note_rows": null,
+    "elapsed_seconds": {"info": 6.014, "FiberScan": 1.896, "FlsScan": 1.576, "comparison": 0.608},
+    "observed_harness_counts": [],
+    "result": {
+      "scope": "observed_negative_teb",
+      "matched_fibers": 0,
+      "matched_callbacks": 0,
+      "verified_slot_values": null,
+      "partial_fibers": 0
+    }
+  },
+  "fibers": {
+    "status": "comparison_passed",
+    "stage": "complete",
+    "verified_after_scan": true,
+    "exits": {"info": 0, "FiberScan": 0, "FlsScan": 0, "comparison": 0},
+    "info_hints": null,
+    "partial_note_rows": {"image_content_skipped": 8, "startup_inference": 3, "target_unavailable": 3},
+    "elapsed_seconds": {"info": 1.601, "FiberScan": 1.739, "FlsScan": 1.566, "comparison": 0.6},
+    "observed_harness_counts": [5, 5, 2],
+    "result": {
+      "scope": "addresses_registrations_and_slot_values",
+      "matched_fibers": 8,
+      "matched_callbacks": 3,
+      "verified_slot_values": 12,
+      "partial_fibers": 8
+    }
+  }
+}

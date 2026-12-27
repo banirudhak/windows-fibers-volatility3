@@ -1,0 +1,105 @@
+name: Plugin checks
+
+on:
+  push:
+    branches: [main, 'development/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: '3.12'
+          - os: ubuntu-latest
+            python: '3.13'
+          - os: windows-latest
+            python: '3.13'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify all tracked files and the package layout
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sha256sum --strict --check SHA256SUMS.txt
+          git ls-files | grep -vx SHA256SUMS.txt | LC_ALL=C sort > "$RUNNER_TEMP/tracked"
+          cut -c67- SHA256SUMS.txt | LC_ALL=C sort > "$RUNNER_TEMP/listed"
+          diff -u "$RUNNER_TEMP/tracked" "$RUNNER_TEMP/listed"
+          diff -u <(printf '%s\n' fibers/{__init__,core,plugin,test_fibers}.py) <(git ls-files fibers/)
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the tested environment
+        run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: python -m unittest fibers.test_fibers
+      - name: Discover FiberScan
+        run: vol -p . fibers.plugin.FiberScan --help
+      - name: Discover FlsScan
+        run: vol -p . fibers.plugin.FlsScan --help
+      - name: Validate recorded measurements and coverage invariants
+        shell: bash
+        run: |
+          python - <<'PYTHON'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("evidence/A24.json").read_text(encoding="utf-8"))
+          assert data["revision"] == "A24" and data["distinct_images"] and data["same_pair"]
+          for workload, expected in (("control", 0), ("fibers", 8)):
+              case = data[workload]
+              assert case["comparison_passed"] and case["verified_after_scan"]
+              rows = case["row_observations"]
+              assert rows["matched_live_addresses"] == rows["address_rows"] == expected
+              assert rows["unexpected_addresses"] == rows["deleted_addresses_returned"] == 0
+              deep = case["diagnostics"]["FiberScan"]
+              assert deep["deep_bytes_examined"] == deep["deep_bytes_read"] + deep["deep_bytes_missing"]
+          assert rows["observed_slot_counts"] == [5, 5, 2] and rows["matched_registrations"] == 3
+          assert rows["partial_rows"] == 8
+          # Check the transcribed results. Private captures are never used in CI.
+          retry = json.loads(Path("evidence/A25.json").read_text(encoding="utf-8"))
+          assert retry["revision"] == "A25" and retry["status"] == "requested_checks_passed"
+          assert retry["sample_archive_checked"] and retry["pair_identity_verified"]
+          for case in (retry["control"], retry["fibers"]):
+              assert case["status"] == "comparison_passed" and case["verified_after_scan"]
+              assert case["exits"] == dict(info=0, FiberScan=0, FlsScan=0, comparison=0)
+          control = retry["control"]["result"]
+          assert control["scope"] == "observed_negative_teb"
+          assert control["matched_fibers"] == control["matched_callbacks"] == 0
+          assert control["verified_slot_values"] is None
+          positive = retry["fibers"]
+          result = positive["result"]
+          assert result["scope"] == "addresses_registrations_and_slot_values"
+          assert result["matched_fibers"] == rows["matched_live_addresses"]
+          assert result["matched_callbacks"] == rows["matched_registrations"]
+          assert positive["observed_harness_counts"] == rows["observed_slot_counts"]
+          assert result["verified_slot_values"] == sum(positive["observed_harness_counts"])
+          assert result["partial_fibers"] == positive["partial_note_rows"]["image_content_skipped"] == 8
+          assert all(0 <= n <= result["partial_fibers"] for n in positive["partial_note_rows"].values())
+          PYTHON
+      - name: Verify the four plugin files against the tested A25 release
+        shell: bash
+        run: |
+          python - <<'PYTHON'
+          import hashlib
+          from pathlib import Path
+          expected = {
+              "fibers/__init__.py": "06e25c55a1a1ebe7718b0b536dc9e2593271f485f3a35c7d17a78b8c1667010c",
+              "fibers/core.py": "5eaaa5b11a99636937917f31188bfc8741414d5cf9384913b1f0da9f01777a9b",
+              "fibers/plugin.py": "585ce0a70d2b5f85bdb188d3ce11d05105ddc24d5bbd3bc647d29eb9a4cfab06",
+              "fibers/test_fibers.py": "253f867c862e8be6fb2e019b39ced35f5c18acd7349d4542fd4f172005e13063",
+          }
+          for name, digest in expected.items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, name
+          PYTHON

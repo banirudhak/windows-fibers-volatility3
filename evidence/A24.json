@@ -1,0 +1,210 @@
+{
+  "revision": "A24",
+  "kit": 2,
+  "status": "paired_checks_passed",
+  "software": {
+    "stage": "software_checks_passed",
+    "exits": {
+      "install": 0,
+      "dependencies": 0,
+      "versions": 0,
+      "tests": 0,
+      "help-FiberScan": 0,
+      "help-FlsScan": 0
+    }
+  },
+  "control": {
+    "status": "checks_passed",
+    "stage": "complete",
+    "transfer_verified": true,
+    "verified_after_scan": true,
+    "comparison_passed": true,
+    "guest_log_digests_verified": true,
+    "thread_set_stable_at_endpoints": true,
+    "imager_exit_matches_prior": true,
+    "demo_exit_ok": true,
+    "extent_matches_log": true,
+    "log_checks_ok": true,
+    "exits": {
+      "info": 0,
+      "FiberScan": 0,
+      "FlsScan": 0,
+      "comparison": 0
+    },
+    "windows_x64_verified": true,
+    "row_observations": {
+      "address_rows": 0,
+      "matched_live_addresses": 0,
+      "deleted_addresses_returned": 0,
+      "unexpected_addresses": 0,
+      "partial_rows": 0,
+      "matched_registrations": 0,
+      "observed_slot_counts": []
+    },
+    "diagnostics": {
+      "FiberScan": {
+        "deep_bytes_requested": 67108864,
+        "deep_bytes_read": 159744,
+        "deep_bytes_examined": 67108864,
+        "deep_bytes_missing": 66949120,
+        "deep_bytes_unscanned": 4281540608,
+        "deep_candidate_attempts": 0,
+        "deep_fibers_found": 0,
+        "deep_read_attempts": 39,
+        "deep_process_byte_budget": 1,
+        "deep_range_capped": 1,
+        "fls_ring_nodes_walked": 1,
+        "fls_ring_closed": 1,
+        "fls_unique_seeds": 1,
+        "build_number": 26300
+      },
+      "FlsScan": {
+        "fls_ring_nodes_walked": 1,
+        "fls_ring_closed": 1,
+        "fls_unique_seeds": 1,
+        "build_number": 26300
+      },
+      "complete_count_rows": 0,
+      "complete_registration_rows": 0,
+      "demo_observations": []
+    }
+  },
+  "fibers": {
+    "status": "checks_passed",
+    "stage": "complete",
+    "transfer_verified": true,
+    "verified_after_scan": true,
+    "comparison_passed": true,
+    "guest_log_digests_verified": true,
+    "thread_set_stable_at_endpoints": true,
+    "imager_exit_matches_prior": true,
+    "demo_exit_ok": true,
+    "extent_matches_log": true,
+    "log_checks_ok": true,
+    "exits": {
+      "info": 0,
+      "FiberScan": 0,
+      "FlsScan": 0,
+      "comparison": 0
+    },
+    "windows_x64_verified": true,
+    "row_observations": {
+      "address_rows": 8,
+      "matched_live_addresses": 8,
+      "deleted_addresses_returned": 0,
+      "unexpected_addresses": 0,
+      "partial_rows": 8,
+      "matched_registrations": 3,
+      "observed_slot_counts": [
+        5,
+        5,
+        2
+      ]
+    },
+    "diagnostics": {
+      "FiberScan": {
+        "deep_seed_vads_prioritized": 1,
+        "deep_bytes_requested": 67108864,
+        "deep_bytes_read": 131072,
+        "deep_bytes_examined": 67108864,
+        "deep_bytes_missing": 66977792,
+        "deep_bytes_unscanned": 4398981120,
+        "deep_headers_probed": 6,
+        "deep_candidate_attempts": 8,
+        "deep_fibers_found": 6,
+        "deep_read_attempts": 40,
+        "deep_process_byte_budget": 8,
+        "deep_range_capped": 1,
+        "fls_ring_nodes_walked": 5,
+        "fls_ring_closed": 1,
+        "fls_unique_seeds": 1,
+        "build_number": 26300
+      },
+      "FlsScan": {
+        "fls_ring_nodes_walked": 5,
+        "fls_ring_closed": 1,
+        "fls_unique_seeds": 1,
+        "build_number": 26300
+      },
+      "complete_count_rows": 3,
+      "complete_registration_rows": 3,
+      "demo_observations": [
+        {
+          "demo_id": 0,
+          "manifest_rows": 1,
+          "expected_slots": 3,
+          "raw_pairs_matching_without_attribution": 3,
+          "fls_association": "member",
+          "fls_slot_status": "complete",
+          "discovery_source": "teb"
+        },
+        {
+          "demo_id": 1,
+          "manifest_rows": 1,
+          "expected_slots": 2,
+          "raw_pairs_matching_without_attribution": 2,
+          "fls_association": "member",
+          "fls_slot_status": "complete",
+          "discovery_source": "deep_scan"
+        },
+        {
+          "demo_id": 2,
+          "manifest_rows": 1,
+          "expected_slots": 2,
+          "raw_pairs_matching_without_attribution": 2,
+          "fls_association": "member",
+          "fls_slot_status": "complete",
+          "discovery_source": "deep_scan"
+        },
+        {
+          "demo_id": 3,
+          "manifest_rows": 1,
+          "expected_slots": 2,
+          "raw_pairs_matching_without_attribution": 2,
+          "fls_association": "member",
+          "fls_slot_status": "complete",
+          "discovery_source": "deep_scan"
+        },
+        {
+          "demo_id": 4,
+          "manifest_rows": 1,
+          "expected_slots": 3,
+          "raw_pairs_matching_without_attribution": 3,
+          "fls_association": "member",
+          "fls_slot_status": "complete",
+          "discovery_source": "deep_scan"
+        },
+        {
+          "demo_id": 5,
+          "manifest_rows": 1,
+          "expected_slots": 0,
+          "raw_pairs_matching_without_attribution": 0,
+          "fls_association": "no_context",
+          "fls_slot_status": "known_null",
+          "discovery_source": "deep_scan"
+        },
+        {
+          "demo_id": 6,
+          "manifest_rows": 1,
+          "expected_slots": 0,
+          "raw_pairs_matching_without_attribution": 0,
+          "fls_association": "no_context",
+          "fls_slot_status": "known_null",
+          "discovery_source": "deep_scan"
+        },
+        {
+          "demo_id": 7,
+          "manifest_rows": 1,
+          "expected_slots": 0,
+          "raw_pairs_matching_without_attribution": 0,
+          "fls_association": "no_context",
+          "fls_slot_status": "known_null",
+          "discovery_source": "pointer_graph"
+        }
+      ]
+    }
+  },
+  "same_pair": true,
+  "distinct_images": true,
+  "control_finished_first": true
+}
