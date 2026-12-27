@@ -1,28 +1,14 @@
 # Windows Fibers for Volatility 3
 
-**Which fiber does a thread reference, and what other saved contexts can an examiner recover?** A Windows thread can switch between several user-mode stacks. `FiberScan` finds the current fiber and searches for other saved contexts. `FlsScan` reads Fiber Local Storage (FLS) registrations and counts the nonzero values it can observe at each index.
+A Windows thread can switch between several user-mode stacks. **FiberScan** identifies the current fiber and searches for other saved contexts. **FlsScan** reports Fiber Local Storage (FLS) callbacks and counts the nonzero slot values it can observe at each index.
 
-[Contest paper (PDF)](docs/Volatility%20contest%20submission%20document.pdf) · [Investigator guide](docs/USAGE.md) · [Windows support](docs/LIMITATIONS.md) · [Validation](docs/VALIDATION.md) · [A25 results](evidence/A25.json) · [Windows demo](demo/README.md)
-
-## A25 contest release
-
-Use the two commands together. Start with the current thread reference in FiberScan. Inspect additional candidates and their source addresses, then check the process-wide FLS registrations and the consistency of the FLS list in FlsScan. If two threads claim the same fiber, A25 displays `Ambiguous(TEB)`. If two candidates share storage, the manifest keeps the raw values and the scanner withholds slot-derived score contributions.
-
-[Changes and verification](docs/A25.md) · [Prior work and contribution](docs/MOTIVATION.md) · [Reproduce the checks](docs/VALIDATION.md#reproduce-the-checks)
+[Contest paper (PDF)](docs/Volatility%20contest%20submission%20document.pdf) · [Investigator guide](docs/USAGE.md) · [Windows support](docs/LIMITATIONS.md) · [Validation](docs/VALIDATION.md) · [Windows demo](demo/README.md)
 
 ## What the paired test showed
 
-**A25 passed both comparisons on the original Windows 11 x64 build 26300 captures.** The [operator’s replay](docs/VALIDATION.md#a25-paired-replay) checked one process against a clear fiber flag and a second against the program’s record of its own fibers and storage.
+On Windows 11 x64 build 26300, A25 matched **eight live fiber addresses, three callback registrations and twelve slot values**. Neither deleted address appeared. The control showed a clear fiber flag on the expected thread and returned no fibers.
 
-| Test | A25 result |
-| --- | --- |
-| Negative control | The expected thread’s fiber flag was clear. No fiber addresses were returned. |
-| Fiber workload | All eight live addresses matched. Neither deleted address appeared. |
-| Fiber Local Storage | Three harness registrations and twelve raw slot values matched. Nonzero counts were 5, 5 and 2. |
-
-**Why do all eight rows say partial?** The scanner skipped content checks inside mapped images. The address and slot comparisons still passed. This run cannot establish the integrity of the mapped code or a general detection rate.
-
-An [earlier A24 example](docs/VALIDATION.md#earlier-image-with-inconsistent-links) illustrates a different problem. A list with inconsistent links yielded counts of 6, 6 and 3. The scanner kept those observations and marked the counts partial. The A25 paired replay did not include that third capture.
+All eight positive rows remained **partial**. FiberScan skipped content checks for recognized image mappings. The [recorded replay](evidence/A25.json) covers one benign workload. See [validation and limitations](docs/VALIDATION.md#a25-paired-replay) before interpreting the results.
 
 ## Try it without a memory image
 
@@ -48,7 +34,7 @@ python3 -m venv .venv
 .venv/bin/vol -p . fibers.plugin.FlsScan --help
 ```
 
-The pinned environment runs [456 tests](docs/A25.md#software-verification). Compare the [original A24 measurements](evidence/A24.json) with the [A25 replay](evidence/A25.json). For a supplied sample, follow the [positive replay procedure](docs/VALIDATION.md#replay-the-positive-sample). The [Windows demo](demo/README.md) creates a new workload with different addresses.
+The [test suite](fibers/test_fibers.py) contains 456 tests. To reproduce the recorded comparison, follow the [sample replay instructions](docs/VALIDATION.md#replay-the-positive-sample).
 
 ## Examine a process
 
@@ -69,10 +55,14 @@ vol -p . -f memory.raw fibers.plugin.FlsScan --pid 4242 --all
 
 A saved context may be stale. A callback registration alone cannot show that the routine ran. Check [build and architecture limits](docs/LIMITATIONS.md) before interpreting an empty result.
 
+## Prior work and contribution
+
+Daniel Jary’s [Black Hat USA 2023 presentation on Weetabix](https://i.blackhat.com/BH-US-23/Presentations/US-23-Jary-From-Dead-Data-to-Digestion.pdf#page=19) relates fiber objects, threads, FLS slots and callbacks in a running process. This plugin examines those relationships in a captured Windows memory image. No comparative performance or accuracy study was conducted.
+
+A snapshot may contain a readable callback registration even when the FLS list is incomplete. In an [earlier capture](docs/VALIDATION.md#earlier-image-with-inconsistent-links), FlsScan retained three additional observations and marked the counts partial. FiberScan records the source of each candidate and flags competing thread references or shared storage. This lets an examiner distinguish a value read from memory from an inference about its owner.
+
 ## Source and reproducibility
 
-The [four-file package](fibers/) contains [command definitions](fibers/plugin.py), [scanner logic](fibers/core.py), [tests and the capture comparator](fibers/test_fibers.py), and [package exports](fibers/__init__.py). A25 pairs FiberScan 2.9.0 with FlsScan 1.7.0. The [design notes](docs/MOTIVATION.md) explain how they complement Volatility’s thread and memory-region views.
+A25 includes [FiberScan 2.9.0 and FlsScan 1.7.0](fibers/plugin.py) in one [four-file package](fibers/). See the [scanner implementation](fibers/core.py), [verification steps](docs/VALIDATION.md#reproduce-the-checks) and [release checksums](SHA256SUMS.txt).
 
-[Verify this checkout](docs/VALIDATION.md#reproduce-the-checks) · [Release checksums](SHA256SUMS.txt)
-
-Keep acquisitions, raw output and exported bytes outside the checkout. Share only reviewed, redacted results.
+Keep memory images, raw output and exported bytes outside the checkout.

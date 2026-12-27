@@ -1,8 +1,6 @@
 # Validation and FLS interpretation
 
-See [A25 software verification](A25.md) for the regression and performance results. The paired replay below used the same captures as the original A24 experiment.
-
-[Paper](Volatility%20contest%20submission%20document.pdf) · [Paired test](#paired-windows-validation) · [Earlier discrepancy](#earlier-image-with-inconsistent-links) · [Software tests](#software-validation) · [Reproduction](#reproduce-the-checks) · [Replay the sample](#replay-the-positive-sample)
+[Paired replay](#a25-paired-replay) · [Earlier discrepancy](#earlier-image-with-inconsistent-links) · [Software verification](#software-verification) · [Reproduce the checks](#reproduce-the-checks) · [Replay the sample](#replay-the-positive-sample)
 
 ## A25 paired replay
 
@@ -31,35 +29,17 @@ The comparator checks raw slot values and their associations separately. A match
 
 The first control stopped at `windows.info` with exit 1 before either scanner ran. The positive case passed. The retry recognized layer, symbol requirement and retrieval messages in the earlier logs, copied one kernel symbol file and created a new index. The control then passed. These observations are consistent with a symbol retrieval issue. They cannot isolate the cause.
 
-Both runs used the same plugin archive. The earlier capture with inconsistent list links was outside this replay. The original acquisition caveats, including WinPmem exit 1, still apply. The original A24 counters below describe that revision only.
+Both runs used the same plugin archive. The earlier capture with inconsistent list links was outside this replay. The original acquisition caveats, including WinPmem exit 1, still apply.
 
 ## Paired Windows validation
 
-**20 December 2026** · [Recorded A24 results](../evidence/A24.json)
+**20 December 2026** · [Original A24 measurements](../evidence/A24.json)
 
-**Both strict comparisons passed on Windows 11 x64 build 26300.** The operator captured two separate processes in the same VMware guest session. The first ran the negative control. The second created eight fibers and populated twelve slots. The operator ran the A24 source (`124df0d`) with Volatility 3 version 2.28.2. These results come from the R2 summary and the packaged comparison logic. The raw images remain private.
+The operator captured the control and fiber workload in the same Windows 11 x64 build 26300 VMware guest session. A24 and A25 used the same two acquisitions. The following discovery and traversal measurements come from A24 with Volatility 3 version 2.28.2. The A25 summary does not report these counters.
 
-| Measurement | Negative control | Fiber workload |
-| --- | --- | --- |
-| Strict comparison | Passed, observed negative TEB | Passed, addresses, registrations and slot values |
-| Fiber addresses returned | 0 | 8 of 8 live, 0 of 2 deleted, 0 unexpected |
-| Discovery | No candidates returned | 1 current TEB, 6 deep scan, 1 pointer reference |
-| FLS list | Closed after 1 node | Closed after 5 nodes |
-| Harness registrations | None expected | 3 of 3 complete |
-| Nonzero counts in harness index order | No harness indices | 5, 5, 2, all three complete |
-| Rows with partial overall analysis | 0 of 0 | 8 of 8 |
+The control yielded one FLS list node and no fiber addresses. The positive run found one address through the thread environment block (TEB), one through a pointer reference and six through the bounded search. Five populated contexts formed a closed list, with 3, 2, 2, 2 and 3 nonzero harness slots respectively. The other three fibers had null FLS context pointers. The comparator checked stored values and callback associations without dereferencing the marker contents.
 
-### What passed
-
-The control requires an observed thread environment block (TEB) with a clear fiber flag for the recorded process, thread and architecture. The scanner must return zero fibers and the callback scan must confirm its target process. An empty result alone cannot pass. The single FLS list node in this control is compatible with runtime use of FLS. The result makes no claim that the process registered no callbacks.
-
-The positive comparison joined each result to its manifest record by address and evidence ID. Five populated contexts were members of the closed list. Their per-fiber slot counts were 3, 2, 2, 2 and 3. The other three had known null FLS contexts. All twelve expected fiber, index and raw pointer relationships matched, including the callback associated with each index. The comparator checked the stored pointers. It did not dereference their marker contents or infer execution history.
-
-Both scanners completed on each image and both comparisons exited 0. The host verified distinct images, a shared pair identifier, acquisition order, image and truth hashes, log digests, and post-analysis integrity. The demo returned 0 and WinPmem Mini returned 1 on both runs. The latter matches the earlier acquisition. Log and range checks passed. Matching hashes and stable thread sets at the two endpoints cannot establish an atomic or complete capture.
-
-### What remains partial
-
-The comparison tests a finite set of known objects. The overall analysis flag covers additional evidence about each row. Matching all expected objects leaves uncertainty about unexamined memory and the liveness of other candidate structures. The summary does not identify every reason for each row's flag.
+The host verified distinct images, a shared pair identifier, acquisition order, image and ground truth hashes, log digests and post-analysis integrity. The demo returned 0 and WinPmem Mini returned 1 for both acquisitions. Log and range checks passed. Matching hashes cannot establish an atomic or complete capture.
 
 | Deep traversal in bytes | Control | Fiber workload |
 | --- | ---: | ---: |
@@ -72,23 +52,11 @@ Readable and missing bytes sum to the examined span for each run. These counters
 
 ## Earlier image with inconsistent links
 
-The earlier image provides a useful comparison. The same A24 scanners found every expected address and registration, yet the strict comparison exited 2. The process-wide list was inconsistent. That outcome stands alongside the later passing pair.
-
-On this earlier Windows 11 x64 build 26300 image, the operator ran the A24 scanner revision (`124df0d`). Both scanners completed, and the host reported successful input integrity checks before and after analysis. The figures below come from the operator’s shareable summary. The raw image stayed on the host.
-
-| Question | Recorded result |
-| --- | --- |
-| Which addresses were recovered? | Eight of eight live addresses, neither deleted control and no unexpected address. All eight rows were partial |
-| How did the scanner find them? | One via the current thread, one via a pointer reference and six through the deep search |
-| Were the expected registrations present? | Three of three, with complete registration rows |
-| Did the separate check corroborate the scanner? | It matched all three totals and all six subtotals. It also matched the twelve expected index/value pairs and all twelve marker contents |
-| Were the process-wide counts complete? | No. All three were partial. The strict comparator exited 2 and rejected the sample as a complete positive |
-
-The A24 scanner preserved the discrepancy. Agreement with the auxiliary walk tests the reported observations under the same assumed Windows layout. The two runs used the same image and are not independent acquisitions. Neither proves a detection rate or the cause of the inconsistent list.
+On a separate Windows 11 x64 build 26300 image, the A24 scanners recovered all eight expected addresses and three callback registrations. Neither deleted address appeared. All eight rows were partial. The strict comparison exited 2 because the FLS list was inconsistent. **A25 has not been replayed on this image.**
 
 ### What the separate walk established
 
-The operator repeated the A23 replay on the same Windows 11 x64 build 26300 sample. The two scans and the repaired auxiliary check completed. The integrity checks passed. The strict comparator still rejected the incomplete process-wide count. The auxiliary check used the reported context address and the same layout assumption, so it cannot independently certify the layout.
+An auxiliary walk on the same image used the same Windows layout assumptions. It corroborated the counts and marker values, but cannot independently validate the layout.
 
 | Forward position | Demo context matched by address | Index 4 | Index 5 | Index 6 |
 | --- | --- | --- | --- | --- |
@@ -102,8 +70,6 @@ The head's backward link named node 5. Node 5 pointed forward to node 6, so the 
 
 ### How A24 reports the discrepancy
 
-The five new fields describe the walk in each process view. They require no additional memory reads. The following **A24 results from the operator replay** agree with both the separate walk and the earlier synthetic reproduction.
-
 | Slot | ObservedNonzeroSlots | NonzeroThroughBlink | NonzeroAfterBlink | SlotCountStatus |
 | --- | ---: | ---: | ---: | --- |
 | 4 | 6 | 5 | 1 | partial |
@@ -112,59 +78,28 @@ The five new fields describe the walk in each process view. They require no addi
 
 The head link provides a boundary for inspection. It cannot authenticate the first five nodes or invalidate the last two. A24 does not subtract observations, promote partial counts to complete, relax association checks or score the inconsistency. The original comparator checked harness indices. A25 extends the consistency check to runtime registrations, rejects missing current ring diagnostics and keeps a separate historical counts-only mode.
 
-## Software validation
+## Software verification
 
-Run `python -m unittest fibers.test_fibers.A24RingTests` to exercise the 12 new tests. They cover varying link positions, an absent tail, a consistent list, early failure, hop limits, missing reads, overlapping storage, x86 view isolation, rendering and strict comparison. A separate local check constructed 150 deterministic synthetic lists with varying positions and compared all 450 index totals and subtotals to direct sums.
+These measurements used Linux x86-64 and exclude private image replay. The historical A20 fixtures remain private.
 
-| Environment | Result |
-| --- | --- |
-| CPython 3.12.16 and 3.13.5, Volatility 2.28.2, both YARA bindings | 428 tests passed on each |
-| CPython 3.12.16, Volatility 2.28.0, no YARA binding | 427 passed, one optional skip |
-| Production coverage on 3.12, excluding the test module | 4,585/5,024 statements (91.26%) and 1,785/2,120 branch outcomes (84.20%) |
-
-The paired experiment and the earlier incomplete list exercise both outcomes of the strict comparator. Any sample selected for delivery requires a separate privacy and authorization review.
-
-## A23 validation and corrections
-
-### Earlier replay result
-
-The operator ran A23 (`0603ce1`) on the same Windows 11 x64 build 26300 workload used for A22. The shared summary reported successful pre-scan and post-scan integrity checks. Both scanners completed. Strict comparison exited with status 2 because slot counts were incomplete. The raw image remained local to the operator.
-
-| Measure | A22 | A23 |
+| Check | A24 | A25 |
 | --- | --- | --- |
-| Live addresses observed | 2 of 8 | 8 of 8 |
-| Current / referenced / deep | 1 / 1 / 0 | 1 / 1 / 6 |
-| Deleted controls returned | 0 of 2 | 0 of 2 |
-| Other unexpected addresses | 0 | 0 |
-| Rows marked partial | 2 of 2 | 8 of 8 |
-| Harness registrations matched | 3 of 3 | 3 of 3 |
-| Expected raw index and value pairs seen | 3 of 12 | 12 of 12 |
-| Nonzero counts across the three indices | 6, 6, 3 partial | 6, 6, 3 partial |
-| Readable bytes within 64 MiB | 61,440 | 176,128 |
-| Missing bytes within that traversal | 67,047,424 | 66,932,736 |
-| Unscanned bytes reported | 4,398,981,120 | 4,398,981,120 |
+| CPython 3.12.16 and 3.13.5 with Volatility 2.28.2 | 428 passed on each | 456 passed on each |
+| CPython 3.12.16 with Volatility 2.28.0 and no YARA | 427 passed, one skip | 455 passed, one skip |
+| Production statements on 3.12 | 4,585 / 5,024 (91.26%) | 4,773 / 5,219 (91.45%) |
+| Production branch outcomes | 1,785 / 2,120 (84.20%) | 1,872 / 2,206 (84.86%) |
+| Independent comparison probes | Seven of eight contradictory or incomplete records accepted | All eight rejected |
+| Valid comparison controls | Both accepted | Both accepted |
 
-The six additional addresses include the four suspended fibers and two of the three never-started fibers according to the harness. Discovery alone cannot establish prior execution. A23 prioritized one private region. The same virtual budget reached 112 KiB more readable data. This is one paired observation, with no general recall estimate.
+Both commands loaded in all three environments. A new test sends synthetic records through Volatility's actual JSON renderer and then through the comparator. Two historical A20 fixtures each matched eight addresses, three harness registrations and twelve aggregate observations. Those records support counts only. They do not verify raw slot values. The current comparison reports version 2 and requires the verbose FiberScan export and schema 2 manifest for positive workloads.
 
-Both commands use the same walker. Each reported seven nodes followed by a head backlink that differed from the last visited node. The five populated contexts remained unverified. The other three recorded a known null FLS context. All three harness registrations were complete and **zero** of the three slot counts were complete. The summary reports the presence of the expected raw pairs. It cannot exclude additional pairs or verify list membership. The harness expects 5, 5, 2. The [follow-up walk](#what-the-separate-walk-established) located the excess observations at node six. Their ownership remains unresolved.
+The [test module](../fibers/test_fibers.py) contains 28 further tests grouped under A25ComparisonTests, A25AttributionTests and A25SparseTraversalTests. The comparison probes use constructed records. Failures on these records identify gaps in validation logic, without implying that the original observations were contradictory.
 
-The first separate diagnostic process exited with status 1. The corrected auxiliary check later completed as described above. That process had no role in scanning or deciding the verdict. A fresh-interpreter test reproduced a missing Windows stacker when stackers were selected before automagic registration. The original run supplied no exception trace, so this is a plausible explanation for the diagnostic failure only.
+## Performance and search coverage
 
-### Correction and remaining uncertainty
+In a synthetic 2 MiB contiguous region supplied as separate page mappings, A25 combined adjacent reads. The same known header was recovered with 32 calls instead of 512. Median time over 15 trials fell from 3.2314 ms to 1.8399 ms. Traced Python allocations at peak increased from 3,263,209 to 3,279,297 bytes. This measures traversal and candidate validation only. It excludes annotation, exports and disk I/O.
 
-A22 could exhaust the virtual byte allowance on a sparse early region. The new default prioritizes eligible private regions containing an already discovered address within their capped prefix. The list is fixed before deep scanning. The original overlap exclusions, byte limits, candidate checks and evidence labels still apply. The search never receives the demo truth. A very large priority region can still starve another region. See the [usage guide](USAGE.md) for the alternative ordering.
-
-The previous ring result exposed only a Boolean. Each walk now counts its retained nodes and reports how it ended. A closed walk requires a matching tail. An incomplete prefix can contain relevant observations, but cannot establish complete membership or slot counts. No count has been adjusted to fit the demo.
-
-### Reproducible checks
-
-Run `python -m unittest fibers.test_fibers.A23CoverageTests` for the seven new checks. A Volatility BufferDataLayer fixture holds a known address and one additional candidate in a later private region. Under a one-page limit, an unseeded sweep returns no candidate and the seeded sweep finds the second header. Both examine 4,096 bytes and leave 131,072 unscanned. Other tests cover overlapping ranges, unreachable seeds, stable ordering, the explicit size override and every ring termination reason in the walker. The historical tests and strict comparator are unchanged.
-
-With Volatility 2.28.2 and both YARA bindings, 416 tests passed under CPython 3.12 and 3.13. With Volatility 2.28.0 and neither binding, 415 passed and one optional test was skipped. Production statement coverage was 4,544/4,985 (91.15%) and branch outcome coverage was 1,773/2,110 (84.03%) on Python 3.12. These software checks are separate from the operator replay above.
-
-## Historical checks
-
-The development workflow checked two archived A20 output sets. Both predate per-slot manifests, so their aggregate counts cannot prove slot ownership. This release contains the A24 and A25 summaries and the synthetic tests. The original development history, older fixtures and memory images remain private.
+A separate set of 200 seeded synthetic checks exercised page accounting, skipped ranges and virtual, I/O and attempt limits. Under a 2 MiB budget, the optional `--deep-spread` pass recovered a header in a later region but missed a different fixture's header in the first region's tail. The original order produced the reverse results. At 4 MiB all modes found the expected header in both fixtures. Keep the default order for historical comparisons. Run the alternative in a separate output folder.
 
 ## Reproduce the checks
 
